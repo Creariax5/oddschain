@@ -8,6 +8,8 @@ on:
 env:
   SOLANA_VERSION: stable
   ANCHOR_VERSION: 1.2.2
+  # Authenticated GitHub API calls (platform-tools download) avoid rate limits.
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   build-test:
@@ -32,6 +34,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             ~/.avm
+            ~/.cache/solana
             target
           key: ${{ runner.os }}-anchor-${{ env.ANCHOR_VERSION }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-anchor-${{ env.ANCHOR_VERSION }}-
