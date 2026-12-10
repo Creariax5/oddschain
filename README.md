@@ -12,7 +12,7 @@ Un utilisateur crée un marché sur un événement futur (« Le BTC dépassera-t
 |----|----------------|--------|
 | [#1](https://github.com/Creariax5/oddschain/issues/1) | Workspace Anchor, tests, CI | ✅ |
 | [#2](https://github.com/Creariax5/oddschain/issues/2) | Création d'un marché binaire | ✅ |
-| [#3](https://github.com/Creariax5/oddschain/issues/3) | AMM LMSR en virgule fixe | ⏳ |
+| [#3](https://github.com/Creariax5/oddschain/issues/3) | AMM LMSR en virgule fixe | ✅ |
 | [#4](https://github.com/Creariax5/oddschain/issues/4) | Achat / vente de parts | ⏳ |
 
 Résolution par oracle (Pyth), claim, indexeur et interface web : prévus pour un prochain projet (colonne « Plus tard »).
@@ -58,6 +58,19 @@ programs/oddschain/src/
 | `Config` | `["config"]` | admin, mint de collatéral (USDC), compteur de marchés |
 | `Market` | `["market", id (u64 LE)]` | question, échéance, source de résolution, paramètre `b`, parts `q_yes` / `q_no`, statut |
 | Vault | `["vault", market]` | compte SPL Token du marché, détenu par le PDA `Market` |
+
+### AMM LMSR (`math.rs`)
+
+Fonction de coût à deux issues, sous sa forme log-sum-exp (stable numériquement) :
+
+```
+C(qOui, qNon) = max(qOui, qNon) + b · ln(1 + e^(-|qOui - qNon| / b))
+prix(Oui)     = 1 / (1 + e^(-(qOui - qNon) / b))      prix(Non) = 1 - prix(Oui)
+```
+
+- Calcul entièrement en entiers : `u128` mis à l'échelle 1e18, `e^-x` par réduction d'argument + série de Taylor, `ln(1+y)` par la série d'atanh.
+- Acheter `n` parts coûte `C(q+n) - C(q)` **arrondi au-dessus**, en vendre rapporte `C(q) - C(q-n)` **arrondi en dessous**, avec une marge qui couvre l'erreur d'approximation : les arrondis profitent toujours au protocole.
+- Tests (`cargo test`) : comparaison à une référence f64, prix ∈ ]0,1[ et pOui + pNon = 1, coût initial = b·ln 2, perte max ≤ b·ln 2, aller-retour jamais gagnant, solvabilité du vault sur des séquences de trades aléatoires.
 
 ### Instructions
 
