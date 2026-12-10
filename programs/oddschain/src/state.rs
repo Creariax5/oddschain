@@ -25,6 +25,13 @@ pub enum ResolutionSource {
     Resolver { resolver: Pubkey },
 }
 
+/// The two outcomes a trader can take a position on.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
+pub enum Side {
+    Yes,
+    No,
+}
+
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
 pub enum MarketStatus {
     Open,
@@ -76,4 +83,58 @@ pub struct MarketCreated {
     pub end_ts: i64,
     pub liquidity_b: u64,
     pub subsidy: u64,
+}
+
+/// Shares held by one trader in one market.
+/// PDA seeds = [POSITION_SEED, market, owner].
+#[account]
+#[derive(InitSpace)]
+pub struct Position {
+    pub market: Pubkey,
+    pub owner: Pubkey,
+    pub yes_shares: u64,
+    pub no_shares: u64,
+    pub bump: u8,
+}
+
+impl Position {
+    pub fn shares(&self, side: Side) -> u64 {
+        match side {
+            Side::Yes => self.yes_shares,
+            Side::No => self.no_shares,
+        }
+    }
+
+    pub fn shares_mut(&mut self, side: Side) -> &mut u64 {
+        match side {
+            Side::Yes => &mut self.yes_shares,
+            Side::No => &mut self.no_shares,
+        }
+    }
+}
+
+impl Market {
+    pub fn shares_mut(&mut self, side: Side) -> &mut u64 {
+        match side {
+            Side::Yes => &mut self.q_yes,
+            Side::No => &mut self.q_no,
+        }
+    }
+}
+
+#[event]
+pub struct Trade {
+    pub market: Pubkey,
+    pub trader: Pubkey,
+    pub side: Side,
+    pub is_buy: bool,
+    pub shares: u64,
+    /// Collateral paid (buy) or received (sell), in base units.
+    pub amount: u64,
+    /// "Yes" price before and after the trade, scaled by 1e18.
+    pub price_yes_before: u128,
+    pub price_yes_after: u128,
+    pub q_yes: u64,
+    pub q_no: u64,
+    pub timestamp: i64,
 }

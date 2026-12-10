@@ -18,4 +18,14 @@ pub enum OddsError {
     InvalidCollateralMint,
     #[msg("Arithmetic overflow")]
     MathOverflow,
+    #[msg("The amount of shares must be greater than zero")]
+    ZeroShares,
+    #[msg("The market is not open for trading")]
+    MarketNotOpen,
+    #[msg("Trading is closed: the market end time has passed")]
+    TradingClosed,
+    #[msg("The trade price exceeds the slippage limit")]
+    SlippageExceeded,
+    #[msg("Not enough shares in this position")]
+    InsufficientShares,
 }

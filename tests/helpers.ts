@@ -1,6 +1,7 @@
 import * as anchor from "@anchor-lang/core";
 import { Program } from "@anchor-lang/core";
 import {
+  TOKEN_PROGRAM_ID,
   createMint,
   getOrCreateAssociatedTokenAccount,
   mintTo,
@@ -39,6 +40,49 @@ export function vaultPda(market: anchor.web3.PublicKey): anchor.web3.PublicKey {
     [Buffer.from("vault"), market.toBuffer()],
     program.programId
   )[0];
+}
+
+export function positionPda(
+  market: anchor.web3.PublicKey,
+  owner: anchor.web3.PublicKey
+): anchor.web3.PublicKey {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from("position"), market.toBuffer(), owner.toBuffer()],
+    program.programId
+  )[0];
+}
+
+export type User = { kp: anchor.web3.Keypair; ata: anchor.web3.PublicKey };
+
+/** Creates a market (resolved by a random resolver) and returns its PDA. */
+export async function createTestMarket(
+  creator: User,
+  usdcMint: anchor.web3.PublicKey,
+  opts: { liquidityB?: bigint; endTs?: number } = {}
+): Promise<anchor.web3.PublicKey> {
+  const id = (await program.account.config.fetch(configPda)).marketCount;
+  const market = marketPda(BigInt(id.toString()));
+  await program.methods
+    .createMarket({
+      question: "Test market",
+      endTs: new BN(opts.endTs ?? Math.floor(Date.now() / 1000) + 3600),
+      liquidityB: new BN((opts.liquidityB ?? 100n * USDC).toString()),
+      resolutionSource: {
+        resolver: { resolver: Keypair.generate().publicKey },
+      },
+    })
+    .accountsPartial({
+      creator: creator.kp.publicKey,
+      config: configPda,
+      market,
+      vault: vaultPda(market),
+      creatorTokenAccount: creator.ata,
+      collateralMint: usdcMint,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .signers([creator.kp])
+    .rpc();
+  return market;
 }
 
 /** ceil(b * ln 2), mirrors `math::lmsr_subsidy`. */

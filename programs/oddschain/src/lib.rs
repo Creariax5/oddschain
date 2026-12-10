@@ -25,4 +25,14 @@ pub mod oddschain {
     pub fn create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) -> Result<()> {
         crate::instructions::create_market::handle_create_market(ctx, args)
     }
+
+    /// Buys `shares` of `side` from the LMSR AMM, paying at most `max_cost`.
+    pub fn buy(ctx: Context<TradeShares>, side: Side, shares: u64, max_cost: u64) -> Result<()> {
+        crate::instructions::trade::handle_buy(ctx, side, shares, max_cost)
+    }
+
+    /// Sells `shares` of `side` back to the AMM, receiving at least `min_return`.
+    pub fn sell(ctx: Context<TradeShares>, side: Side, shares: u64, min_return: u64) -> Result<()> {
+        crate::instructions::trade::handle_sell(ctx, side, shares, min_return)
+    }
 }

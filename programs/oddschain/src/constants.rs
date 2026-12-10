@@ -12,6 +12,10 @@ pub const MARKET_SEED: &[u8] = b"market";
 #[constant]
 pub const VAULT_SEED: &[u8] = b"vault";
 
+/// Seed of a trader position PDA: [POSITION_SEED, market, owner].
+#[constant]
+pub const POSITION_SEED: &[u8] = b"position";
+
 /// Maximum length of a market question, in bytes.
 pub const MAX_QUESTION_LEN: usize = 200;
 

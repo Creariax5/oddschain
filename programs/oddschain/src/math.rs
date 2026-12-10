@@ -20,6 +20,7 @@
 use anchor_lang::prelude::*;
 
 use crate::error::OddsError;
+pub use crate::state::Side;
 
 /// Fixed-point scale (1e18).
 pub const WAD: u128 = 1_000_000_000_000_000_000;
@@ -33,12 +34,6 @@ pub const E9: u128 = 1_000_000_000;
 const EXP_NEG_CUTOFF: u128 = 48 * WAD;
 const EXP_TERMS: u32 = 24;
 const LN1P_TERMS: u32 = 30;
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Side {
-    Yes,
-    No,
-}
 
 /// Maximum loss of an LMSR market maker with liquidity `b` and two outcomes
 /// is `b * ln(2)`. The market creator deposits this amount (rounded up) so
