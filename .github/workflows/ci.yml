@@ -58,6 +58,7 @@ jobs:
         run: |
           cargo fmt --all -- --check
           pnpm lint
+          pnpm exec tsc --noEmit -p .
 
       - name: Build and test
         run: pnpm test

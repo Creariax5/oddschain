@@ -1,6 +1,7 @@
 pub mod constants;
 pub mod error;
 pub mod instructions;
+pub mod math;
 pub mod state;
 
 use anchor_lang::prelude::*;
@@ -18,5 +19,10 @@ pub mod oddschain {
     /// Creates the global protocol configuration. Can only be called once.
     pub fn initialize_config(ctx: Context<InitializeConfig>) -> Result<()> {
         crate::instructions::initialize_config::handle_initialize_config(ctx)
+    }
+
+    /// Creates a binary Yes/No market and funds its LMSR subsidy (b * ln 2).
+    pub fn create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) -> Result<()> {
+        crate::instructions::create_market::handle_create_market(ctx, args)
     }
 }
