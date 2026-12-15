@@ -38,6 +38,7 @@ pnpm install
 pnpm build      # anchor build
 pnpm test       # anchor test sur solana-test-validator
 pnpm demo       # scénario de démo commenté sur un validateur local
+pnpm web        # front de démo sur http://localhost:5180
 ```
 
 Guide de test, déroulé de la démo et préparation de la soutenance : [docs/DEMO.md](docs/DEMO.md).

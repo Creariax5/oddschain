@@ -44,6 +44,26 @@ Le validateur reste ouvert : clique sur les liens `explorer.solana.com/...custom
 
 > Le validateur utilise les ports 8899 (RPC) et 18000+ (gossip). Si le port 8000 par défaut est pris par un serveur de dev, c'est déjà géré. Pour d'autres ports : `GOSSIP_PORT=19000 PORT_RANGE=19001-19050 pnpm demo`.
 
+### Le front de démo
+
+```bash
+pnpm web
+```
+
+Le script build le programme, démarre un validateur local, prépare l'état de démo (USDC de test ; Alice, Bob et Charlie avec 10 SOL et 1000 USDC chacun ; un premier marché), puis sert le front sur <http://localhost:5180>. `Ctrl+C` arrête tout.
+
+Dans le front :
+
+- choisir le persona en haut à droite (« Jouer en tant que ») ; `+ 100 USDC` recharge son solde ;
+- **acheter / revendre** des parts Oui ou Non, avec une estimation du coût, du prix moyen, du gain potentiel et de la probabilité après le trade ;
+- suivre la probabilité en direct (barre, graphe de l'historique) et l'activité du marché ; chaque trade a un lien vers Solana Explorer ;
+- vérifier la **solvabilité** : vault ≥ montant à payer au pire ;
+- **créer un marché** (question, échéance, liquidité b ; la subvention b·ln 2 est affichée avant de signer).
+
+> Les clés des personas sont générées à chaque lancement et écrites dans `app/public/localnet.json` (ignoré par git) pour que le navigateur puisse signer. C'est réservé au validateur local : le script de préparation refuse de tourner ailleurs. Une version publique utiliserait un wallet (Phantom…) sur devnet.
+
+Autre port : `WEB_PORT=5190 pnpm web`.
+
 ## 2. Ce que montre la démo
 
 | Étape | Ce qui se passe | Ce qu'il faut faire remarquer |
@@ -62,7 +82,7 @@ Le validateur reste ouvert : clique sur les liens `explorer.solana.com/...custom
 1. **Le problème (1 min)** : un marché prédictif agrège des opinions en une probabilité. Sur Solana, il faut un teneur de marché automatique : pas de carnet d'ordres, toujours de la liquidité.
 2. **Le LMSR (2 min)** : fonction de coût `C(q) = b·ln(e^(qOui/b) + e^(qNon/b))`, prix = dérivée = fonction logistique. `b` règle la profondeur du marché. Perte bornée à `b·ln 2`, d'où la subvention du créateur.
 3. **Architecture on-chain (2 min)** : comptes `Config`, `Market`, vault SPL, `Position` (PDA par trader et par marché) ; instructions `create_market`, `buy`, `sell` (tableaux du README).
-4. **Démo live (3 min)** : `pnpm demo`, en commentant le tableau ci-dessus. Ouvrir un lien explorer si `KEEP=1`.
+4. **Démo live (3 min)** : `pnpm web`, et rejouer le scénario du tableau ci-dessus en changeant de persona. Montrer un refus (revendre plus que ce qu'on a, ou un trade après échéance) et un lien explorer. Garder `pnpm demo` en secours.
 5. **Sécurité et qualité (1 min)** : arrondis en faveur du protocole, maths en entiers sans flottants, mise à jour de l'état avant les transferts, contraintes PDA, 39 tests, CI.
 6. **Suite (1 min)** : colonne « Plus tard » du GitHub Project : résolution Pyth et résolveur, claim, indexeur, interface web, devnet.
 

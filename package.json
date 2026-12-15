@@ -4,8 +4,9 @@
     "build": "anchor build",
     "test": "anchor test --validator legacy",
     "demo": "bash scripts/demo.sh",
-    "lint:fix": "prettier \"{tests,migrations,scripts}/**/*.ts\" -w",
-    "lint": "prettier \"{tests,migrations,scripts}/**/*.ts\" --check"
+    "web": "bash scripts/web.sh",
+    "lint:fix": "prettier \"{tests,migrations,scripts,app/src}/**/*.{ts,tsx}\" -w",
+    "lint": "prettier \"{tests,migrations,scripts,app/src}/**/*.{ts,tsx}\" --check"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.2.2"

@@ -67,3 +67,9 @@ jobs:
 
       - name: Type-check tests
         run: pnpm exec tsc --noEmit -p .
+
+      - name: Build web front
+        run: |
+          mkdir -p app/src/idl
+          cp target/idl/oddschain.json target/types/oddschain.ts app/src/idl/
+          cd app && pnpm install --frozen-lockfile && pnpm build

@@ -6,3 +6,6 @@ node_modules
 test-ledger
 .yarn
 .surfpool
+app/dist
+app/src/idl
+app/public/localnet.json
